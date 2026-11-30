@@ -13,7 +13,6 @@ use MongoDB\Database;
 use MongoDB\Model\BSONDocument;
 use MongoDB\Model\CollectionInfo;
 use Symfony\Component\Console\Tester\CommandTester;
-use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Stamp\SentToFailureTransportStamp;
@@ -134,8 +133,8 @@ abstract class AbstractMongoDbTransportTestCase extends WebTestCase
     public function testDebugConfiguration(): void
     {
         // backwards compatibility for MessengerBundle < 8.2
-        $bundle = Kernel::VERSION_ID < 80200 
-            ? 'framework' 
+        $bundle = BaseKernel::VERSION_ID < 8_02_00
+            ? 'framework'
             : 'messenger';
         $tester = $this->runCommandTester('debug:config', ['name' => $bundle]);
 
@@ -185,11 +184,8 @@ abstract class AbstractMongoDbTransportTestCase extends WebTestCase
             '--limit' => $messageCount,
             '--time-limit' => $messageCount,
             '-vv' => true,
+            '--no-reset' => true,
         ];
-
-        if (BaseKernel::VERSION_ID >= 5_04_00) {
-            $command['--no-reset'] = true;
-        }
 
         return $this->runCommandTester('messenger:consume', $command);
     }
