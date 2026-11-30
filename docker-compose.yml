@@ -3,6 +3,10 @@ services:
     image: local.example.com/php:${PHP_VERSION:-latest}
     build:
       context: docker/php
+      args:
+        MONGO_VERSION: ${MONGO_VERSION:-1.21}
+        PHP_VERSION: ${PHP_VERSION:-8.1}
+        XDEBUG_VERSION: ${XDEBUG_VERSION:-3.4.6}
     volumes:
         - ./:/home/user-dev/project
     tty: true

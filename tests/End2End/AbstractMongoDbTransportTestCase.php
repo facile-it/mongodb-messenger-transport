@@ -13,6 +13,7 @@ use MongoDB\Database;
 use MongoDB\Model\BSONDocument;
 use MongoDB\Model\CollectionInfo;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Stamp\SentToFailureTransportStamp;
@@ -132,11 +133,15 @@ abstract class AbstractMongoDbTransportTestCase extends WebTestCase
 
     public function testDebugConfiguration(): void
     {
-        $tester = $this->runCommandTester('debug:config', ['name' => 'framework']);
+        // backwards compatibility for MessengerBundle < 8.2
+        $bundle = Kernel::VERSION_ID < 80200 
+            ? 'framework' 
+            : 'messenger';
+        $tester = $this->runCommandTester('debug:config', ['name' => $bundle]);
 
         $output = $tester->getDisplay();
         $this->assertSame(0, $tester->getStatusCode(), $output);
-        $this->assertStringContainsString('messenger', $output);
+        $this->assertStringContainsString('messenger:', $output);
         $this->assertStringContainsString('failed', $output);
     }
 
