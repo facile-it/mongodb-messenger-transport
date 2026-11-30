@@ -19,9 +19,11 @@ jobs:
         php: ['8.3']
         ext-mongodb: ['1.17.2']
         include:
+          - php: '8.6'
+            ext-mongodb: '2.5'
+            composer_options: '--ignore-platform-req=php+'
           - php: '8.5'
             ext-mongodb: '2.1'
-            composer_options: '--ignore-platform-req=php+'
           - description: Tests - driver v2
             php: '8.4'
             symfony-version: '7.*'
